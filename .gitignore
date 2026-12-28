@@ -1,0 +1,27 @@
+# ── Build artifacts ──────────────────────────────────────────
+siemtool
+siemtool.exe
+*.test
+*.out
+
+# ── Secrets ──────────────────────────────────────────────────
+# Never commit a real bot token. Put it in the environment:
+#   export SIEM_TELEGRAM_TOKEN="<id>:<secret>"
+# or keep a local copy of the config under one of the names below.
+config.local.yaml
+config.yaml
+*.secret.yaml
+.env
+.env.*
+!.env.example
+
+# ── Runtime state ────────────────────────────────────────────
+usb_policy.json
+logs/
+!logs/.gitkeep
+
+# ── Editor / OS ──────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+.DS_Store

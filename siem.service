@@ -1,0 +1,32 @@
+[Unit]
+Description=SIEM Tool — Linux Security Monitor
+Documentation=https://github.com/your-username/SIEMTool-Go
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/siemtool
+ExecStart=/opt/siemtool/siemtool --config /opt/siemtool/config.yaml
+Restart=on-failure
+RestartSec=5s
+
+# Telegram credentials live in /opt/siemtool/.env, next to the config file and
+# out of version control. The app loads it automatically at startup (real
+# environment variables take precedence), so no EnvironmentFile is needed here.
+
+# Logging: the app writes and rotates /opt/siemtool/logs/app.log itself.
+# stdout/stderr (e.g. Go panic traces) go to journald, which applies its own
+# size limits, instead of appending to app.log behind the app's back and
+# bypassing rotation.
+StandardOutput=journal
+StandardError=journal
+
+# Security (minimal, since SIEM needs elevated access for pcap/USB)
+PrivateTmp=false
+NoNewPrivileges=false
+
+[Install]
+WantedBy=multi-user.target

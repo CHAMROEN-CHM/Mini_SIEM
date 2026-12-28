@@ -1,0 +1,192 @@
+# ══════════════════════════════════════════════════════════════════
+# SIEM Tool — Configuration
+# ══════════════════════════════════════════════════════════════════
+
+telegram:
+  # Leave these empty. Telegram credentials belong in the .env file next to
+  # this config (copy .env.example to .env and fill it in):
+  #   SIEM_TELEGRAM_TOKEN=<bot id>:<secret>
+  #   SIEM_TELEGRAM_CHAT_ID=<your Telegram user/chat id>
+  # .env is gitignored. Real environment variables override .env, and the
+  # fields below are only a last-resort fallback. Never commit a real token.
+  token: ""
+  chat_id: 0
+
+thresholds:
+  # Alert when a single process uses more than this % CPU
+  cpu_process_pct: 80.0
+  # Alert when whole system CPU exceeds this %
+  cpu_system_pct: 95.0
+  # Alert when RAM usage exceeds this %
+  ram_usage_pct: 90.0
+  # Alert when any disk is above this % full
+  disk_usage_pct: 85.0
+  # Alert when CPU temperature exceeds this (Celsius)
+  temp_celsius: 85.0
+
+  # Main scan interval (seconds)
+  scan_interval_sec: 30
+  # Network/App summary interval (seconds)
+  summary_interval_sec: 1800
+
+  # Ports that trigger a "suspicious connection" alert
+  suspicious_ports:
+    - 4444
+    - 5555
+    - 1337
+    - 31337
+    - 6666
+    - 9001
+    - 8888
+
+  # ── Advanced network monitor ──────────────────────────────────
+  port_scan_threshold: 20     # unique ports scanned in the window
+  port_scan_window_sec: 10
+  traffic_spike_pps: 1000     # packets/sec from one source
+  dns_long_name_len: 75       # characters
+  dns_freq_threshold: 30      # queries in the window
+  dns_freq_window_sec: 10
+  dns_alert_cooldown_sec: 300
+
+  # ── Brute-force detection ─────────────────────────────────────
+  brute_force_threshold: 5    # failed auth attempts in the window
+  brute_force_window_sec: 60
+
+  # ── Shell monitor ─────────────────────────────────────────────
+  shell_decision_timeout_sec: 120   # auto-block if no reply in N seconds
+  shell_repeat_threshold: 10        # launches in the window before escalating
+  shell_repeat_window_sec: 60
+
+  # ── HID / BadUSB ─────────────────────────────────────────────
+  hid_burst_threshold: 2
+  hid_burst_window_sec: 30
+
+paths:
+  log_file: "logs/app.log"
+  monitor_log: "logs/monitor.log"
+  usb_policy_file: "usb_policy.json"
+  # Linux auth log (change to /var/log/secure for RHEL/Fedora/Arch)
+  auth_log: "/var/log/auth.log"
+
+logging:
+  max_mb: 20   # rotate app.log / monitor.log once they exceed this size
+  keep: 5      # rotated generations kept as plain files (app.log.1 … app.log.5)
+  # monitor.log is the security event log: its oldest generation is
+  # gzip-compressed into archive_dir instead of being deleted, then pruned by
+  # age and by a hard total-size cap so disk usage stays bounded.
+  archive_dir: "logs/archive"
+  archive_keep_days: 30    # delete monitor.log archives older than this
+  archive_max_mb: 512      # hard cap on the archive directory's total size
+
+alert:
+  max_attempts: 5      # total Telegram send attempts per message
+  queue_size: 64       # messages buffered while Telegram is unreachable
+  min_interval_ms: 0   # minimum gap between sends (0 = no artificial delay)
+  fallback_to_log: true # write undeliverable alerts to app.log
+
+monitors:
+  process: true          # New/unknown processes + high CPU per-process
+  network: true          # Suspicious ports + 30-min traffic summary
+  network_advanced: true # Port scan, DNS anomaly, traffic spike (needs root)
+  usb: true              # USB plug events with allow/block buttons
+  shell: true            # Intercept bash/sh/zsh with allow/block buttons
+  app: true              # Active window usage summary (needs xdotool)
+  disk: true             # Disk full alerts        (NEW)
+  temperature: true      # CPU overheating alerts  (NEW)
+  ssh: true              # SSH login + sudo alerts (NEW)
+  power: true            # Laptop on/off/sleep     (NEW)
+
+# ── Known-safe process names (won't trigger "unknown process" alert) ──────────
+known:
+  processes:
+    # Linux system processes
+    - systemd
+    - systemd-journald
+    - systemd-udevd
+    - systemd-resolved
+    - systemd-logind
+    - systemd-networkd
+    - dbus-daemon
+    - NetworkManager
+    - wpa_supplicant
+    - bluetoothd
+    - polkitd
+    - udisks2
+    - avahi-daemon
+    - cups
+    - sshd
+    - cron
+    - atd
+    - rsyslogd
+    - login
+    - su
+    - sudo
+    - passwd
+    - getty
+    - agetty
+    - lightdm
+    - gdm
+    - sddm
+    - Xorg
+    - X
+    - Xwayland
+    - gnome-shell
+    - kwin_wayland
+    - plasmashell
+    - xfce4-session
+    - i3
+    - sway
+    - kscreenlocker_greet
+    - fprintd
+    - online-auth
+    # Common apps
+    - chrome
+    - chromium
+    - firefox
+    - code
+    - vim
+    - nvim
+    - emacs
+    - nano
+    - git
+    - python3
+    - python
+    - node
+    - npm
+    - java
+    - docker
+    - dockerd
+    - containerd
+    - ssh
+    - curl
+    - wget
+    - htop
+    - top
+    - ps
+    # Security tools
+    - fail2ban
+    - ufw
+    - firewalld
+    - iptables
+    # SIEM itself
+    - siemtool
+    - siem
+    - kworker
+    - konsole
+    - brave
+    - sleep
+    - dash
+    - Brave-browser
+    - udevadm
+    - (udev-worker)
+    - usb-storage
+    - scsi_eh_0
+    - dolphin
+    - kioworker
+    - bash
+    - less
+    - systemsettings
+    - sh
+    - zsh
+    - kded-smart-helper
+    - journalctl
